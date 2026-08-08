@@ -1,105 +1,140 @@
-# WebVote — MVP
+# WebVote
 
-Upvote, downvote, and comment on any URL — or on a specific link, image, or
-paragraph inside it. Votes and comments are shared across everyone running
-the extension (once you're in Supabase mode — see below).
+> A lightweight Chrome extension for voting, commenting, and discussing any web page or individual element.
 
-## Setup — local testing (0 minutes, no backend needed)
+![WebVote placeholder logo](https://placehold.co/120x120/png?text=WV)
 
-The extension defaults to **local mode**: votes and comments are stored in
-`chrome.storage.local` on your machine only, using the exact same data shape
-as the Supabase tables. No Supabase project required to try it out.
+WebVote adds a small discussion layer to the web. Users can upvote or downvote a page, comment on a specific piece of content, reply to other comments, and review everything that has been interacted with on the current page.
 
-1. Go to `chrome://extensions`, enable **Developer mode** (top right)
-2. Click **Load unpacked**, select this `webvote` folder
-3. A guide tab opens automatically on first install — reopen it any time from
-   the extension popup ("How to use it")
-4. Visit any webpage — the floating pill briefly appears bottom-right, then
-   fades. Move your cursor into that corner (or scroll to the bottom of the
-   page) to bring it back, or turn on **Keep controls visible** in the
-   extension popup to stop it auto-hiding.
-5. Hover any link/paragraph/image/heading and hold still for ~3s to see the
-   vote/comment badge, or press and hold (long-press, ~500ms) anything for
-   the full comment panel
+## Features
 
-Since it's `chrome.storage.local`, data persists across tabs and page reloads
-on this browser, but won't sync to any other device or user — which is exactly
-what you want for testing the UI/UX loop before wiring up real sharing.
+- **Page voting** — upvote or downvote the current page from the floating control.
+- **Element-level voting** — interact with links, images, paragraphs, headings, list items, and other supported content.
+- **Hover interaction** — hold the pointer over supported content for about **2 seconds** to reveal its controls.
+- **Long-press comments** — press and hold an element for about **500 ms** to open its discussion panel.
+- **Threaded comments** — reply to comments and keep conversations visually nested.
+- **Per-comment voting** — every comment and reply can have its own upvote/downvote score.
+- **Activity panel** — open a compact right-side activity view to see what has been voted on or commented on across the current page.
+- **Local-first testing** — use Chrome storage locally without configuring a backend.
+- **Supabase mode** — optionally share votes and comments across users.
 
-To wipe local test data: click the WebVote icon → **Open Settings** →
-**Clear local data**.
+## Getting started
 
-## Setup — shared/multi-user mode (Supabase)
+### Local mode
 
-Switch to this once you want votes/comments visible across different people.
+WebVote works out of the box in local mode. Votes and comments are stored in `chrome.storage.local` on the current browser profile.
 
-1. **Create a Supabase project** at supabase.com (free tier is fine).
-2. Open **SQL Editor** in your Supabase dashboard, paste the contents of
-   `supabase/schema.sql`, and run it. This creates the `votes`, `comments`,
-   and `comment_votes` tables (the last one powers per-comment up/downvoting).
-3. In Supabase, go to **Settings → API** and copy:
-   - Project URL
-   - `anon` public key
-4. Click the WebVote icon in your toolbar → **Open Settings**
-5. Select **Supabase (shared across everyone)**, paste in your Supabase URL
-   and anon key, click **Save**.
+1. Clone or download this repository.
+2. Open `chrome://extensions` in Chrome.
+3. Enable **Developer mode**.
+4. Click **Load unpacked**.
+5. Select the repository folder.
+6. Open any webpage and use the floating WebVote controls.
 
-You can flip back and forth between Local and Supabase mode at any time from
-Settings — they're independent data stores, so switching doesn't lose or
-merge either dataset.
+The extension does not require Supabase for local UI testing.
 
-## What works right now
+### Supabase shared mode
 
-- **Page-level voting/comments** via the floating corner pill, which
-  auto-hides and reappears when your cursor is near the bottom-right corner
-  or you scroll to the bottom of the page. Toggle **Keep controls visible**
-  in the popup to pin it permanently.
-- **Hover-to-vote/comment** on links, images, paragraphs, list items, and
-  headings — hold still on one for ~3s and a small badge appears with
-  upvote/downvote and comment controls, no clicking needed to reveal it
-- **Long-press (~500ms) anything** to jump straight into a full comment
-  panel for that element — works even on things the hover badge doesn't cover
-- **Reddit-style comment voting** — every comment and reply has its own
-  upvote/downvote arrows and score, independent of the page/element vote
-- **Threaded replies** — click Reply under any comment, it nests visually
-- **Minimal activity panel** (the list icon in the pill) — a simple feed of
-  everything voted or commented on across the current page, sorted by
-  recency, click any entry to scroll to it and reopen its thread
-- **In-extension guide** — opens automatically on first install; reopen it
-  any time from the popup ("How to use it")
-- Votes/comments are cached in the background worker for 60s per URL to avoid
-  hammering Supabase on repeat page loads
+To share votes and comments between users:
 
-## Known limitations (by design, for MVP speed)
+1. Create a Supabase project.
+2. Run [`supabase/schema.sql`](supabase/schema.sql) in the Supabase SQL Editor.
+3. Copy your Supabase **Project URL** and **anon public key**.
+4. Open the WebVote extension popup.
+5. Open **Settings** and select **Supabase (shared across everyone)**.
+6. Enter the URL and anon key and save.
 
-- **Identity is a random per-install UUID, not real auth.** There's no
-  Google/OAuth login yet. This means someone could spoof another device's ID
-  if they really wanted to. Fine for a prototype among friends; not fine once
-  this has real users — swap `getDeviceId()` in `background.js` for Supabase
-  Auth (Google OAuth via `chrome.identity`) before you ship this publicly.
-- **No un-vote / vote removal UI.** Clicking a vote button again just re-casts
-  the same vote (idempotent) rather than clearing it. Easy fast-follow: add a
-  `DELETE` call when the user clicks their already-active vote.
-- **Element selectors are a simple CSS-path + nth-of-type fallback**, not the
-  more robust text-quote-anchoring that tools like Hypothes.is use. On pages
-  with heavy dynamic re-rendering (React SPAs that fully remount), a selector
-  can go stale. Good enough for most static/blog/article content; worth
-  revisiting if you see selection votes not "finding" their spot on reload.
-- **No moderation or rate limiting yet.** RLS policies allow anyone with the
-  anon key (which ships inside your extension, so it's effectively public) to
-  read/write anything. Before any real launch: add a Postgres function or
-  Supabase Edge Function that rate-limits writes per `user_id`, and a
-  report/hide mechanism for comments.
-- **No un-authenticated protection against your own anon key being scraped.**
-  Since the anon key lives in the extension bundle, treat your Supabase
-  tables as effectively public-write. Don't put anything in this schema you
-  wouldn't want write-spammed.
+Local and Supabase data stores are independent, so switching modes does not merge the two datasets.
 
-## Fast-follows, roughly in priority order
+## How it works
 
-1. Real auth (Google OAuth via `chrome.identity`) — fixes identity + lets RLS
-   actually restrict writes to `auth.uid()`
-2. Un-vote support
-3. Threaded replies UI (schema already supports it via `parent_id`)
-4. Rate limiting + report/hide for comments
-5. Text-quote anchoring for more robust element-level selectors
+WebVote is a Manifest V3 Chrome extension built around a content script, a background service worker, and a small settings/popup UI.
+
+```text
+Web page
+   │
+   ▼
+Content script
+   ├── hover / long-press detection
+   ├── floating vote controls
+   ├── comment threads
+   └── activity panel
+   │
+   ▼
+Background worker
+   │
+   ├── Local Chrome Storage
+   │
+   └── Supabase
+```
+
+Element interactions are associated with a CSS selector and a short content snippet so the extension can reconnect activity with the relevant part of a page.
+
+## Project structure
+
+```text
+.
+├── background.js          # Background/service-worker logic and storage access
+├── config.js              # Extension configuration
+├── content/
+│   ├── content.js         # Page interaction and WebVote UI
+│   └── content.css        # WebVote styling and animations
+├── guide/
+│   └── guide.html         # In-extension usage guide
+├── lib/
+│   └── normalize.js       # Shared normalization helpers
+├── options/
+│   ├── options.html       # Settings page
+│   └── options.js
+├── popup/
+│   ├── popup.html         # Browser action popup
+│   └── popup.js
+├── supabase/
+│   └── schema.sql         # Shared-mode database schema
+└── manifest.json           # Chrome extension manifest
+```
+
+## Interaction details
+
+### Floating controls
+
+The corner pill can auto-hide. Move the pointer toward the bottom-right corner or scroll to the bottom of a page to reveal it again. **Keep controls visible** can be enabled from the extension settings.
+
+### Hover controls
+
+Supported page elements reveal a small vote/comment badge after approximately **2 seconds** of continuous hover.
+
+### Comment composer
+
+The comment composer uses a bordered input for clear separation from the surrounding panel. Posting and replying use a compact paper-plane action instead of a text-heavy button.
+
+### Activity panel
+
+The Activity control opens a small right-side panel. It uses a smooth curtain-style reveal from the top down, followed by a subtle loading sweep while page activity is retrieved.
+
+## Current limitations
+
+WebVote is still an MVP. In particular:
+
+- Identity is currently based on a per-install UUID rather than full authentication.
+- There is no un-vote/remove-vote UI yet.
+- Element selectors are CSS-path based and can become stale on pages that heavily re-render their DOM.
+- There is no full moderation or rate-limiting layer yet.
+- Before a public launch, Supabase writes should be protected with proper authentication, authorization, and abuse controls.
+
+## Development
+
+This is a plain Chrome extension and does not require a frontend build step.
+
+After changing source files:
+
+1. Go to `chrome://extensions`.
+2. Find WebVote.
+3. Click **Reload**.
+4. Refresh the webpage being tested.
+
+When testing interaction timing, remember that Chrome content scripts are injected into newly loaded pages, so an existing tab may need a refresh after reloading the extension.
+
+## License
+
+No license has been specified yet. Add a license file before distributing the project publicly if you want to define reuse and contribution terms.
