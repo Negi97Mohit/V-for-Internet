@@ -6,7 +6,7 @@
   const HOVER_SELECTOR = "a, img, p, li, h1, h2, h3, h4, h5, h6, blockquote, figure, td, th";
   const OWN_UI_SELECTOR = "#webvote-pill, #webvote-badge, #webvote-thread, #webvote-activity";
 
-  const HOVER_SHOW_DELAY = 3000; // user has to sit on an element for 3s before the vote/comment control appears
+  const HOVER_SHOW_DELAY = 2000; // user has to sit on an element for 2s before the vote/comment control appears
   const HOVER_HIDE_DELAY = 250;
   const LONG_PRESS_MS = 500;
   const LONG_PRESS_MOVE_TOLERANCE = 6;
@@ -19,7 +19,7 @@
   const ICON_DOWN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v13"/><path d="M18 13l-6 6-6-6"/></svg>`;
   const ICON_CHEVRON_UP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>`;
   const ICON_CHEVRON_DOWN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9l-6 6-6-6"/></svg>`;
-  const ICON_COMMENT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 11.3a8.3 8.3 0 0 1-9.4 8.2 8.5 8.5 0 0 1-1.9-.4L3.2 20.8l1.7-6.3a8.3 8.3 0 0 1-.4-2.1 8.3 8.3 0 1 1 16.3-1.1z"/></svg>`;
+  const ICON_COMMENT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 11.3a8.3 8.3 0 0 1-9.4 8.2 8.5 8.5 0 0 1-1.9-.4L3.2 20.8l1.7-6.3a8.3 8.3 0 1 1 16.3-1.1z"/></svg>`;
   const ICON_REPLY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-3a4 4 0 0 0-4-4H4"/></svg>`;
   const ICON_CLOSE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
   const ICON_ACTIVITY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="13" y2="18"/></svg>`;
@@ -363,7 +363,7 @@
       <div class="webvote-thread-list">Loading…</div>
       <div class="webvote-thread-input">
         <textarea placeholder="Add a comment…" maxlength="2000"></textarea>
-        <button class="webvote-thread-send">Post</button>
+        <button class="webvote-thread-send" aria-label="Post comment" title="Post comment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.5 13.5"/><path d="m21 3-6.7 18-3.8-7.5L3 9.7 21 3Z"/></svg></button>
       </div>
     `;
     document.documentElement.appendChild(threadEl);
@@ -453,7 +453,7 @@
               <button class="webvote-comment-reply" data-id="${c.id}">${ICON_REPLY}<span>Reply</span></button>
               <div class="webvote-reply-box" data-for="${c.id}" hidden>
                 <textarea placeholder="Reply…" maxlength="2000"></textarea>
-                <button class="webvote-reply-send" data-parent="${c.id}">Reply</button>
+                <button class="webvote-reply-send" data-parent="${c.id}" aria-label="Post reply" title="Post reply"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.5 13.5"/><path d="m21 3-6.7 18-3.8-7.5L3 9.7 21 3Z"/></svg></button>
               </div>
               ${children ? `<div class="webvote-comment-children">${children}</div>` : ""}
             </div>
@@ -571,7 +571,7 @@
         <span>Activity</span>
         <button class="webvote-activity-close">${ICON_CLOSE}</button>
       </div>
-      <div class="webvote-activity-list">Loading…</div>
+      <div class="webvote-activity-list"><div class="webvote-activity-loading"><span class="webvote-loading-bar"></span><span class="webvote-loading-bar"></span><span class="webvote-loading-bar"></span></div></div>
     `;
     document.documentElement.appendChild(activityEl);
     requestAnimationFrame(() => activityEl && activityEl.classList.add("webvote-activity-visible"));
