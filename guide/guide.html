@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<title>WebVote — Guide</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    max-width: 640px;
+    margin: 48px auto;
+    padding: 0 20px 80px;
+    color: #1a1a1a;
+    line-height: 1.55;
+  }
+  h1 { font-size: 26px; margin-bottom: 4px; }
+  .sub { color: #666; margin-top: 0; margin-bottom: 32px; }
+  h2 { font-size: 17px; margin-top: 40px; display: flex; align-items: center; gap: 8px; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: #1a1a1a;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  p { color: #333; }
+  .card {
+    background: #f7f7f8;
+    border: 1px solid #ececec;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-top: 10px;
+  }
+  code {
+    background: #eee;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 13px;
+  }
+  .footer {
+    margin-top: 50px;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+    color: #999;
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+  <h1>WebVote</h1>
+  <p class="sub">Upvote, downvote, and comment on any page — or on a specific link, image, or paragraph inside it.</p>
+
+  <h2><span class="badge">1</span> Vote on a whole page</h2>
+  <p>Look for the small floating pill in the bottom-right corner of any page. It has an up arrow, a score, a down arrow, a comment icon, and an <b>Activity</b> button.</p>
+  <div class="card">Click ▲ / ▼ to vote on the page itself. Click 💬 to open a comment thread for the page.</div>
+
+  <h2><span class="badge">2</span> Hover to vote/comment on anything specific</h2>
+  <p>Move your cursor over a link, image, paragraph, list item, or heading. After a moment, a small floating badge appears right above it with ▲ / ▼ / 💬.</p>
+  <div class="card">No clicking needed to see it — just hover. Click the arrows to vote on that exact element, or 💬 to comment on it.</div>
+
+  <h2><span class="badge">3</span> Long-press for a full comment panel</h2>
+  <p>Press and hold your mouse button down on anything for about half a second (without dragging). This opens the full glass comment panel directly, ready for you to read replies or write one.</p>
+  <div class="card">This works on anything — headings, images, whole sections — even things the hover badge doesn't cover.</div>
+
+  <h2><span class="badge">4</span> Replying to comments</h2>
+  <p>Inside any comment thread, click <b>Reply</b> under a comment to open a small inline box right there. Replies nest visually under the comment they respond to.</p>
+
+  <h2><span class="badge">5</span> See everything happening on a page</h2>
+  <p>Click <b>✦ Activity</b> in the bottom-right pill to open a feed of every vote and comment on the current page — sorted by most recent. Click any entry to jump straight to it and open its thread.</p>
+
+  <h2><span class="badge">6</span> Local testing vs. shared mode</h2>
+  <p>By default, everything you vote/comment stays only in your own browser (<b>local mode</b>) — perfect for testing without setting anything up. Right-click the extension icon → <b>Options</b> to switch to <b>Supabase mode</b> once you want votes and comments visible to everyone else using the extension.</p>
+
+  <div class="footer">You can reopen this guide any time from the extension popup.</div>
+</body>
+</html>

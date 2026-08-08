@@ -1,0 +1,366 @@
+/* ---------- shared glass base ---------- */
+#webvote-pill, #webvote-badge, #webvote-thread, #webvote-activity, .webvote-toast {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  box-sizing: border-box;
+}
+
+#webvote-pill *, #webvote-badge *, #webvote-thread *, #webvote-activity * {
+  box-sizing: border-box;
+}
+
+/* ---------- persistent page pill ---------- */
+#webvote-pill {
+  all: initial;
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(20, 20, 22, 0.72);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  color: #fff;
+  padding: 7px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  font-size: 13px;
+}
+
+#webvote-pill button {
+  all: unset;
+  cursor: pointer;
+  padding: 5px 8px;
+  border-radius: 999px;
+  color: #ccc;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: background 0.15s, color 0.15s;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+#webvote-pill button:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+#webvote-pill button.webvote-active { color: #4ade80; }
+#webvote-pill .webvote-pill-count { min-width: 18px; text-align: center; font-weight: 600; color: #fff; }
+#webvote-pill .webvote-pill-divider { width: 1px; height: 16px; background: rgba(255,255,255,0.15); margin: 0 2px; }
+#webvote-pill .webvote-pill-activity { font-weight: 500; }
+
+/* ---------- hover badge ---------- */
+#webvote-badge {
+  all: initial;
+  position: fixed;
+  z-index: 2147483001;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 10px;
+  padding: 4px 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  animation: webvote-fade-in 0.12s ease-out;
+}
+
+#webvote-badge button {
+  all: unset;
+  cursor: pointer;
+  color: #333;
+  padding: 3px 6px;
+  border-radius: 6px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+#webvote-badge button:hover { background: rgba(0, 0, 0, 0.08); }
+#webvote-badge button.webvote-active { color: #16a34a; font-weight: 700; }
+#webvote-badge .webvote-badge-count { min-width: 16px; text-align: center; font-size: 12px; font-weight: 600; color: #333; }
+#webvote-badge .webvote-badge-ccount { font-size: 10px; color: #666; margin-left: 2px; }
+
+@keyframes webvote-fade-in {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- glass comment thread ---------- */
+#webvote-thread {
+  all: initial;
+  position: fixed;
+  z-index: 2147483002;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 16px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.25);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #1a1a1a;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  max-height: 460px;
+  overflow: hidden;
+  animation: webvote-pop-in 0.14s ease-out;
+}
+
+@keyframes webvote-pop-in {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+#webvote-thread .webvote-thread-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px 6px;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+#webvote-thread .webvote-thread-header button {
+  all: unset;
+  cursor: pointer;
+  color: #666;
+  padding: 2px 6px;
+}
+
+#webvote-thread .webvote-thread-snippet {
+  margin: 0 14px 8px;
+  padding: 6px 8px;
+  background: rgba(0, 0, 0, 0.05);
+  border-left: 2px solid rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+  font-size: 12px;
+  color: #444;
+  font-style: italic;
+  max-height: 48px;
+  overflow: hidden;
+}
+
+#webvote-thread .webvote-thread-votes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px 10px;
+}
+
+#webvote-thread .webvote-thread-votes button {
+  all: unset;
+  cursor: pointer;
+  color: #444;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+#webvote-thread .webvote-thread-votes button:hover { background: rgba(0, 0, 0, 0.1); }
+#webvote-thread .webvote-thread-votes button.webvote-active { color: #16a34a; }
+#webvote-thread .webvote-thread-count { font-weight: 700; min-width: 18px; text-align: center; }
+
+#webvote-thread .webvote-thread-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 14px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  padding-top: 10px;
+}
+
+#webvote-thread .webvote-comment { padding: 8px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
+#webvote-thread .webvote-comment-meta { display: flex; gap: 8px; align-items: baseline; margin-bottom: 2px; }
+#webvote-thread .webvote-comment-author { font-weight: 700; font-size: 12px; }
+#webvote-thread .webvote-comment-time { font-size: 11px; color: #999; }
+#webvote-thread .webvote-comment-body { line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
+#webvote-thread .webvote-comment-reply {
+  all: unset;
+  cursor: pointer;
+  font-size: 11px;
+  color: #666;
+  font-weight: 600;
+  margin-top: 3px;
+  display: inline-block;
+}
+#webvote-thread .webvote-comment-reply:hover { color: #1a1a1a; }
+
+#webvote-thread .webvote-reply-box {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+#webvote-thread .webvote-reply-box textarea {
+  all: unset;
+  flex: 1;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 12px;
+  background: rgba(255, 255, 255, 0.6);
+  min-height: 32px;
+}
+
+#webvote-thread .webvote-reply-send {
+  all: unset;
+  cursor: pointer;
+  background: #1a1a1a;
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  align-self: flex-end;
+}
+
+#webvote-thread .webvote-empty { color: #888; text-align: center; padding: 18px 0; font-size: 12px; }
+
+#webvote-thread .webvote-thread-input {
+  display: flex;
+  gap: 8px;
+  padding: 10px 14px 14px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+#webvote-thread .webvote-thread-input textarea {
+  all: unset;
+  flex: 1;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 13px;
+  background: rgba(255, 255, 255, 0.65);
+  min-height: 38px;
+  max-height: 100px;
+}
+
+#webvote-thread .webvote-thread-send {
+  all: unset;
+  cursor: pointer;
+  background: #1a1a1a;
+  color: #fff;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+}
+
+#webvote-thread .webvote-thread-send:hover { background: #333; }
+
+/* ---------- activity panel ---------- */
+#webvote-activity {
+  all: initial;
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100vh;
+  width: 360px;
+  max-width: 92vw;
+  z-index: 2147483003;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  border-left: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.2);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #1a1a1a;
+  display: flex;
+  flex-direction: column;
+  animation: webvote-slide-in 0.18s ease-out;
+}
+
+@keyframes webvote-slide-in {
+  from { transform: translateX(16px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+#webvote-activity .webvote-activity-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 18px;
+  font-weight: 700;
+  font-size: 15px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+#webvote-activity .webvote-activity-header button {
+  all: unset;
+  cursor: pointer;
+  color: #666;
+  padding: 4px 8px;
+}
+
+#webvote-activity .webvote-activity-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 12px;
+}
+
+#webvote-activity .webvote-activity-item {
+  padding: 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.12s;
+  margin-bottom: 4px;
+}
+
+#webvote-activity .webvote-activity-item:hover { background: rgba(0, 0, 0, 0.05); }
+
+#webvote-activity .webvote-activity-label {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+#webvote-activity .webvote-activity-stats {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  color: #666;
+}
+
+#webvote-activity .webvote-activity-time { margin-left: auto; color: #999; }
+
+#webvote-activity .webvote-empty { color: #888; text-align: center; padding: 32px 16px; font-size: 13px; }
+
+/* ---------- highlight pulse for scroll-to-element ---------- */
+.webvote-highlight {
+  outline: 3px solid rgba(96, 165, 250, 0.8) !important;
+  outline-offset: 3px !important;
+  border-radius: 4px !important;
+  transition: outline-color 1.4s ease-out !important;
+}
+
+/* ---------- toast ---------- */
+.webvote-toast {
+  all: initial;
+  position: fixed;
+  bottom: 76px;
+  right: 20px;
+  z-index: 2147483004;
+  background: rgba(20, 20, 22, 0.88);
+  color: #fff;
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.2s, transform 0.2s;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+.webvote-toast-visible { opacity: 1; transform: translateY(0); }

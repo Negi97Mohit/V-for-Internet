@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "WebVote — Upvote & Comment Anywhere",
+  "version": "0.1.0",
+  "description": "Upvote, downvote, and comment on any URL — or on specific elements inside a page — and see what everyone else thinks.",
+  "permissions": ["storage"],
+  "host_permissions": ["https://*/*", "http://*/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["config.js", "lib/normalize.js", "content/content.js"],
+      "css": ["content/content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup/popup.html"
+  },
+  "options_page": "options/options.html"
+}
