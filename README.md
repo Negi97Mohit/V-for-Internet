@@ -14,9 +14,13 @@ as the Supabase tables. No Supabase project required to try it out.
 2. Click **Load unpacked**, select this `webvote` folder
 3. A guide tab opens automatically on first install — reopen it any time from
    the extension popup ("How to use it")
-4. Visit any webpage — you'll see the floating pill bottom-right immediately
-5. Hover any link/paragraph/image/heading to see the vote/comment badge, or
-   press and hold (long-press, ~500ms) anything for the full comment panel
+4. Visit any webpage — the floating pill briefly appears bottom-right, then
+   fades. Move your cursor into that corner (or scroll to the bottom of the
+   page) to bring it back, or turn on **Keep controls visible** in the
+   extension popup to stop it auto-hiding.
+5. Hover any link/paragraph/image/heading and hold still for ~3s to see the
+   vote/comment badge, or press and hold (long-press, ~500ms) anything for
+   the full comment panel
 
 Since it's `chrome.storage.local`, data persists across tabs and page reloads
 on this browser, but won't sync to any other device or user — which is exactly
@@ -31,7 +35,8 @@ Switch to this once you want votes/comments visible across different people.
 
 1. **Create a Supabase project** at supabase.com (free tier is fine).
 2. Open **SQL Editor** in your Supabase dashboard, paste the contents of
-   `supabase/schema.sql`, and run it. This creates the `votes` and `comments` tables.
+   `supabase/schema.sql`, and run it. This creates the `votes`, `comments`,
+   and `comment_votes` tables (the last one powers per-comment up/downvoting).
 3. In Supabase, go to **Settings → API** and copy:
    - Project URL
    - `anon` public key
@@ -45,16 +50,21 @@ merge either dataset.
 
 ## What works right now
 
-- **Page-level voting/comments** via the floating pill (bottom-right)
+- **Page-level voting/comments** via the floating corner pill, which
+  auto-hides and reappears when your cursor is near the bottom-right corner
+  or you scroll to the bottom of the page. Toggle **Keep controls visible**
+  in the popup to pin it permanently.
 - **Hover-to-vote/comment** on links, images, paragraphs, list items, and
-  headings — a small glass badge appears above whatever you're hovering,
-  no clicking needed to reveal it
-- **Long-press (~500ms) anything** to jump straight into a full glass comment
+  headings — hold still on one for ~3s and a small badge appears with
+  upvote/downvote and comment controls, no clicking needed to reveal it
+- **Long-press (~500ms) anything** to jump straight into a full comment
   panel for that element — works even on things the hover badge doesn't cover
+- **Reddit-style comment voting** — every comment and reply has its own
+  upvote/downvote arrows and score, independent of the page/element vote
 - **Threaded replies** — click Reply under any comment, it nests visually
-- **Activity panel** (✦ Activity in the pill) — a feed of everything voted or
-  commented on across the current page, sorted by recency, click any entry to
-  scroll to it and reopen its thread
+- **Minimal activity panel** (the list icon in the pill) — a simple feed of
+  everything voted or commented on across the current page, sorted by
+  recency, click any entry to scroll to it and reopen its thread
 - **In-extension guide** — opens automatically on first install; reopen it
   any time from the popup ("How to use it")
 - Votes/comments are cached in the background worker for 60s per URL to avoid

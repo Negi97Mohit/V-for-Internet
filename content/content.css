@@ -1,112 +1,153 @@
-/* ---------- shared glass base ---------- */
+/* =====================================================================
+   WebVote — minimal design system
+   Palette: near-black text, soft grays, white surfaces, thin hairline
+   borders instead of heavy shadows. One accent per action: blue for
+   upvote, red for downvote/active states — same restrained language
+   Instagram uses for its like/heart states.
+   ===================================================================== */
+
+:root {
+  --wv-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --wv-ink: #0f0f0f;
+  --wv-ink-soft: #6b6b6b;
+  --wv-ink-faint: #a3a3a3;
+  --wv-line: rgba(15, 15, 15, 0.12);
+  --wv-line-soft: rgba(15, 15, 15, 0.08);
+  --wv-surface: #ffffff;
+  --wv-surface-tint: rgba(15, 15, 15, 0.045);
+  --wv-comment-card: rgba(15, 15, 15, 0.032);
+  --wv-comment-card-hover: rgba(15, 15, 15, 0.055);
+  --wv-up: #0095f6;
+  --wv-up-tint: rgba(0, 149, 246, 0.13);
+  --wv-down: #ed4956;
+  --wv-down-tint: rgba(237, 73, 86, 0.13);
+  --wv-radius-lg: 18px;
+  --wv-radius-md: 12px;
+  --wv-radius-sm: 8px;
+}
+
 #webvote-pill, #webvote-badge, #webvote-thread, #webvote-activity, .webvote-toast {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--wv-font);
   box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
 }
 
 #webvote-pill *, #webvote-badge *, #webvote-thread *, #webvote-activity * {
   box-sizing: border-box;
 }
 
-/* ---------- persistent page pill ---------- */
+#webvote-pill svg, #webvote-badge svg, #webvote-thread svg, #webvote-activity svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
+/* ---------- persistent corner pill (auto-hides, reveals on hover-to-corner / scroll-to-bottom) ---------- */
 #webvote-pill {
   all: initial;
   position: fixed;
-  bottom: 20px;
-  right: 20px;
+  bottom: 22px;
+  right: 22px;
   z-index: 2147483000;
   display: flex;
   align-items: center;
-  gap: 4px;
-  background: rgba(20, 20, 22, 0.72);
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-  color: #fff;
-  padding: 7px 10px;
+  gap: 3px;
+  background: var(--wv-surface);
+  color: var(--wv-ink);
+  padding: 8px 10px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--wv-line);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
   font-size: 13px;
+  opacity: 0;
+  transform: translateY(10px) scale(0.94);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+#webvote-pill.webvote-pill-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
 }
 
 #webvote-pill button {
   all: unset;
   cursor: pointer;
-  padding: 5px 8px;
+  padding: 6px 7px;
   border-radius: 999px;
-  color: #ccc;
+  color: var(--wv-ink-soft);
   display: flex;
   align-items: center;
   gap: 4px;
-  transition: background 0.15s, color 0.15s;
-  font-size: 13px;
-  white-space: nowrap;
+  transition: background 0.12s, color 0.12s;
 }
 
-#webvote-pill button:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
-#webvote-pill button.webvote-active { color: #4ade80; }
-#webvote-pill .webvote-pill-count { min-width: 18px; text-align: center; font-weight: 600; color: #fff; }
-#webvote-pill .webvote-pill-divider { width: 1px; height: 16px; background: rgba(255,255,255,0.15); margin: 0 2px; }
-#webvote-pill .webvote-pill-activity { font-weight: 500; }
+#webvote-pill button:hover { background: var(--wv-surface-tint); color: var(--wv-ink); }
+#webvote-pill button[data-vote="1"].webvote-active { color: var(--wv-up); background: var(--wv-up-tint); }
+#webvote-pill button[data-vote="-1"].webvote-active { color: var(--wv-down); background: var(--wv-down-tint); }
+#webvote-pill .webvote-pill-count { min-width: 16px; text-align: center; font-weight: 600; font-size: 12.5px; color: var(--wv-ink); }
+#webvote-pill .webvote-pill-divider { width: 1px; height: 16px; background: var(--wv-line); margin: 0 3px; }
 
-/* ---------- hover badge ---------- */
+/* ---------- hover badge (appears after a 3s dwell) ---------- */
 #webvote-badge {
   all: initial;
   position: fixed;
   z-index: 2147483001;
   display: flex;
   align-items: center;
-  gap: 2px;
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(14px) saturate(180%);
-  -webkit-backdrop-filter: blur(14px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 10px;
-  padding: 4px 6px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  animation: webvote-fade-in 0.12s ease-out;
+  gap: 1px;
+  background: var(--wv-surface);
+  border: 1px solid var(--wv-line);
+  border-radius: 999px;
+  padding: 4px 5px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  font-family: var(--wv-font);
+  opacity: 0;
+  transform: translateY(3px) scale(0.95);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+#webvote-badge.webvote-badge-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
 }
 
 #webvote-badge button {
   all: unset;
   cursor: pointer;
-  color: #333;
-  padding: 3px 6px;
-  border-radius: 6px;
-  font-size: 13px;
+  color: var(--wv-ink-soft);
+  padding: 5px 7px;
+  border-radius: 999px;
+  font-size: 12px;
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 3px;
 }
 
-#webvote-badge button:hover { background: rgba(0, 0, 0, 0.08); }
-#webvote-badge button.webvote-active { color: #16a34a; font-weight: 700; }
-#webvote-badge .webvote-badge-count { min-width: 16px; text-align: center; font-size: 12px; font-weight: 600; color: #333; }
-#webvote-badge .webvote-badge-ccount { font-size: 10px; color: #666; margin-left: 2px; }
+#webvote-badge button:hover { background: var(--wv-surface-tint); color: var(--wv-ink); }
+#webvote-badge button[data-vote="1"].webvote-active { color: var(--wv-up); background: var(--wv-up-tint); }
+#webvote-badge button[data-vote="-1"].webvote-active { color: var(--wv-down); background: var(--wv-down-tint); }
+#webvote-badge .webvote-badge-count { min-width: 14px; text-align: center; font-size: 12px; font-weight: 600; color: var(--wv-ink); }
+#webvote-badge .webvote-badge-ccount { font-size: 10.5px; color: var(--wv-ink-faint); margin-left: 1px; }
 
-@keyframes webvote-fade-in {
-  from { opacity: 0; transform: translateY(2px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* ---------- glass comment thread ---------- */
+/* ---------- comment / thread panel ---------- */
 #webvote-thread {
   all: initial;
   position: fixed;
   z-index: 2147483002;
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 16px;
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.25);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  color: #1a1a1a;
+  background: var(--wv-surface);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--wv-line);
+  border-radius: var(--wv-radius-lg);
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.16);
+  font-family: var(--wv-font);
+  color: var(--wv-ink);
   font-size: 13px;
   display: flex;
   flex-direction: column;
-  max-height: 460px;
+  max-height: 480px;
   overflow: hidden;
   animation: webvote-pop-in 0.14s ease-out;
 }
@@ -120,121 +161,199 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 14px 6px;
+  padding: 14px 16px 8px;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 14px;
+  letter-spacing: -0.01em;
 }
 
 #webvote-thread .webvote-thread-header button {
   all: unset;
   cursor: pointer;
-  color: #666;
-  padding: 2px 6px;
+  color: var(--wv-ink-soft);
+  padding: 4px;
+  border-radius: 999px;
+  display: flex;
 }
 
+#webvote-thread .webvote-thread-header button:hover { background: var(--wv-surface-tint); color: var(--wv-ink); }
+
 #webvote-thread .webvote-thread-snippet {
-  margin: 0 14px 8px;
-  padding: 6px 8px;
-  background: rgba(0, 0, 0, 0.05);
-  border-left: 2px solid rgba(0, 0, 0, 0.2);
-  border-radius: 4px;
+  margin: 0 16px 10px;
+  padding: 8px 10px;
+  background: var(--wv-surface-tint);
+  border-radius: var(--wv-radius-sm);
   font-size: 12px;
-  color: #444;
-  font-style: italic;
-  max-height: 48px;
+  color: var(--wv-ink-soft);
+  max-height: 44px;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 #webvote-thread .webvote-thread-votes {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 0 14px 10px;
+  padding: 0 16px 12px;
 }
 
 #webvote-thread .webvote-thread-votes button {
   all: unset;
   cursor: pointer;
-  color: #444;
-  padding: 3px 8px;
-  border-radius: 8px;
-  background: rgba(0, 0, 0, 0.05);
+  color: var(--wv-ink-soft);
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--wv-surface-tint);
+  display: flex;
+  align-items: center;
+  transition: background 0.12s, color 0.12s;
 }
 
-#webvote-thread .webvote-thread-votes button:hover { background: rgba(0, 0, 0, 0.1); }
-#webvote-thread .webvote-thread-votes button.webvote-active { color: #16a34a; }
+#webvote-thread .webvote-thread-votes button:hover { background: var(--wv-line); }
+#webvote-thread .webvote-thread-votes button[data-vote="1"].webvote-active { color: var(--wv-up); background: var(--wv-up-tint); }
+#webvote-thread .webvote-thread-votes button[data-vote="-1"].webvote-active { color: var(--wv-down); background: var(--wv-down-tint); }
 #webvote-thread .webvote-thread-count { font-weight: 700; min-width: 18px; text-align: center; }
 
 #webvote-thread .webvote-thread-list {
   flex: 1;
   overflow-y: auto;
-  padding: 0 14px;
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
-  padding-top: 10px;
+  padding: 4px 12px;
+  border-top: 1px solid var(--wv-line-soft);
+  padding-top: 6px;
 }
 
-#webvote-thread .webvote-comment { padding: 8px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.06); }
-#webvote-thread .webvote-comment-meta { display: flex; gap: 8px; align-items: baseline; margin-bottom: 2px; }
-#webvote-thread .webvote-comment-author { font-weight: 700; font-size: 12px; }
-#webvote-thread .webvote-comment-time { font-size: 11px; color: #999; }
-#webvote-thread .webvote-comment-body { line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
+/* ---------- Reddit-style comment rows: vertical vote column + content ---------- */
+#webvote-thread .webvote-comment { padding: 0; }
+#webvote-thread .webvote-comment-row { display: flex; gap: 9px; align-items: flex-start; }
+
+/* top-level comments get a visible card so they read clearly against a white page */
+#webvote-thread .webvote-thread-list > .webvote-comment {
+  background: var(--wv-comment-card);
+  border-radius: 12px;
+  padding: 10px 10px;
+  margin-bottom: 7px;
+  transition: background 0.12s;
+}
+#webvote-thread .webvote-thread-list > .webvote-comment:hover { background: var(--wv-comment-card-hover); }
+
+/* nested replies sit inside a threaded rail instead of their own card */
+#webvote-thread .webvote-comment-children > .webvote-comment {
+  padding: 8px 0 0 0;
+}
+
+#webvote-thread .webvote-vote-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding-top: 1px;
+  flex-shrink: 0;
+}
+
+#webvote-thread .webvote-vote-btn {
+  all: unset;
+  cursor: pointer;
+  color: var(--wv-ink-faint);
+  padding: 3px;
+  border-radius: 6px;
+  display: flex;
+  transition: color 0.12s, background 0.12s;
+}
+#webvote-thread .webvote-vote-btn svg { width: 13px; height: 13px; }
+#webvote-thread .webvote-vote-btn:hover { background: var(--wv-surface); color: var(--wv-ink); }
+#webvote-thread .webvote-vote-btn.webvote-vote-up-active { color: var(--wv-up); background: var(--wv-up-tint); }
+#webvote-thread .webvote-vote-btn.webvote-vote-down-active { color: var(--wv-down); background: var(--wv-down-tint); }
+#webvote-thread .webvote-vote-score { font-size: 11px; font-weight: 700; color: var(--wv-ink-soft); min-width: 14px; text-align: center; }
+
+#webvote-thread .webvote-comment-main { flex: 1; min-width: 0; }
+#webvote-thread .webvote-comment-meta { display: flex; gap: 7px; align-items: center; margin-bottom: 3px; }
+
+#webvote-thread .webvote-comment-avatar {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1;
+}
+
+#webvote-thread .webvote-comment-author { font-weight: 700; font-size: 12.5px; }
+#webvote-thread .webvote-comment-time { font-size: 11px; color: var(--wv-ink-faint); }
+#webvote-thread .webvote-comment-body { line-height: 1.44; white-space: pre-wrap; word-break: break-word; color: var(--wv-ink); font-size: 12.5px; }
 #webvote-thread .webvote-comment-reply {
   all: unset;
   cursor: pointer;
   font-size: 11px;
-  color: #666;
+  color: var(--wv-ink-soft);
   font-weight: 600;
-  margin-top: 3px;
-  display: inline-block;
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
-#webvote-thread .webvote-comment-reply:hover { color: #1a1a1a; }
+#webvote-thread .webvote-comment-reply svg { width: 12px; height: 12px; }
+#webvote-thread .webvote-comment-reply:hover { color: var(--wv-ink); }
+
+/* threaded tree: a continuous vertical rail connects a comment to its replies */
+#webvote-thread .webvote-comment-children {
+  margin-top: 6px;
+  padding-left: 15px;
+  border-left: 2px solid var(--wv-line);
+}
 
 #webvote-thread .webvote-reply-box {
   display: flex;
   gap: 6px;
-  margin-top: 6px;
+  margin-top: 8px;
 }
+
+#webvote-thread .webvote-reply-box[hidden] { display: none !important; }
 
 #webvote-thread .webvote-reply-box textarea {
   all: unset;
   flex: 1;
-  border: 1px solid rgba(0, 0, 0, 0.15);
-  border-radius: 8px;
-  padding: 6px 8px;
+  border: 1px solid var(--wv-line);
+  border-radius: var(--wv-radius-sm);
+  padding: 6px 9px;
   font-size: 12px;
-  background: rgba(255, 255, 255, 0.6);
+  background: var(--wv-surface);
   min-height: 32px;
 }
 
 #webvote-thread .webvote-reply-send {
   all: unset;
   cursor: pointer;
-  background: #1a1a1a;
+  background: var(--wv-ink);
   color: #fff;
-  padding: 6px 10px;
-  border-radius: 8px;
+  padding: 6px 11px;
+  border-radius: var(--wv-radius-sm);
   font-size: 12px;
   font-weight: 600;
   align-self: flex-end;
 }
 
-#webvote-thread .webvote-empty { color: #888; text-align: center; padding: 18px 0; font-size: 12px; }
+#webvote-thread .webvote-empty { color: var(--wv-ink-faint); text-align: center; padding: 20px 0; font-size: 12px; }
 
 #webvote-thread .webvote-thread-input {
   display: flex;
   gap: 8px;
   padding: 10px 14px 14px;
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  border-top: 1px solid var(--wv-line-soft);
 }
 
 #webvote-thread .webvote-thread-input textarea {
   all: unset;
   flex: 1;
-  border: 1px solid rgba(0, 0, 0, 0.15);
-  border-radius: 10px;
-  padding: 8px 10px;
+  border: 1px solid var(--wv-line);
+  border-radius: var(--wv-radius-md);
+  padding: 9px 11px;
   font-size: 13px;
-  background: rgba(255, 255, 255, 0.65);
+  background: var(--wv-surface-tint);
   min-height: 38px;
   max-height: 100px;
 }
@@ -242,43 +361,42 @@
 #webvote-thread .webvote-thread-send {
   all: unset;
   cursor: pointer;
-  background: #1a1a1a;
+  background: var(--wv-ink);
   color: #fff;
-  padding: 0 14px;
-  border-radius: 10px;
+  padding: 0 15px;
+  border-radius: var(--wv-radius-md);
   font-weight: 700;
   font-size: 13px;
   display: flex;
   align-items: center;
 }
 
-#webvote-thread .webvote-thread-send:hover { background: #333; }
+#webvote-thread .webvote-thread-send:hover { background: #2a2a2a; }
 
-/* ---------- activity panel ---------- */
+/* ---------- activity panel — kept simple and minimal ---------- */
 #webvote-activity {
   all: initial;
   position: fixed;
   top: 0;
   right: 0;
   height: 100vh;
-  width: 360px;
-  max-width: 92vw;
+  width: 320px;
+  max-width: 90vw;
   z-index: 2147483003;
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(26px) saturate(190%);
-  -webkit-backdrop-filter: blur(26px) saturate(190%);
-  border-left: 1px solid rgba(255, 255, 255, 0.5);
-  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.2);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  color: #1a1a1a;
+  background: var(--wv-surface);
+  border-left: 1px solid var(--wv-line);
+  font-family: var(--wv-font);
+  color: var(--wv-ink);
   display: flex;
   flex-direction: column;
-  animation: webvote-slide-in 0.18s ease-out;
+  opacity: 0;
+  transform: translateX(12px);
+  transition: opacity 0.16s ease, transform 0.16s ease;
 }
 
-@keyframes webvote-slide-in {
-  from { transform: translateX(16px); opacity: 0; }
-  to { transform: translateX(0); opacity: 1; }
+#webvote-activity.webvote-activity-visible {
+  opacity: 1;
+  transform: translateX(0);
 }
 
 #webvote-activity .webvote-activity-header {
@@ -287,58 +405,68 @@
   align-items: center;
   padding: 16px 18px;
   font-weight: 700;
-  font-size: 15px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  font-size: 13.5px;
+  border-bottom: 1px solid var(--wv-line-soft);
 }
 
 #webvote-activity .webvote-activity-header button {
   all: unset;
   cursor: pointer;
-  color: #666;
-  padding: 4px 8px;
+  color: var(--wv-ink-soft);
+  padding: 4px;
+  border-radius: 999px;
+  display: flex;
 }
+#webvote-activity .webvote-activity-header button:hover { background: var(--wv-surface-tint); color: var(--wv-ink); }
 
 #webvote-activity .webvote-activity-list {
   flex: 1;
   overflow-y: auto;
-  padding: 8px 12px;
+  padding: 4px 6px;
 }
 
 #webvote-activity .webvote-activity-item {
-  padding: 12px;
-  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: var(--wv-radius-sm);
   cursor: pointer;
-  transition: background 0.12s;
-  margin-bottom: 4px;
+  transition: background 0.1s;
 }
 
-#webvote-activity .webvote-activity-item:hover { background: rgba(0, 0, 0, 0.05); }
+#webvote-activity .webvote-activity-item:hover { background: var(--wv-surface-tint); }
 
 #webvote-activity .webvote-activity-label {
-  font-size: 13px;
-  font-weight: 600;
-  margin-bottom: 4px;
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--wv-ink);
   overflow: hidden;
   text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  white-space: nowrap;
 }
 
-#webvote-activity .webvote-activity-stats {
-  display: flex;
-  gap: 12px;
+#webvote-activity .webvote-activity-score {
   font-size: 12px;
-  color: #666;
+  font-weight: 700;
+  color: var(--wv-ink-soft);
+  flex-shrink: 0;
 }
 
-#webvote-activity .webvote-activity-time { margin-left: auto; color: #999; }
+#webvote-activity .webvote-activity-comments {
+  font-size: 11px;
+  color: var(--wv-ink-faint);
+  flex-shrink: 0;
+  min-width: 10px;
+  text-align: right;
+}
 
-#webvote-activity .webvote-empty { color: #888; text-align: center; padding: 32px 16px; font-size: 13px; }
+#webvote-activity .webvote-empty { color: var(--wv-ink-faint); text-align: center; padding: 32px 16px; font-size: 12.5px; }
 
 /* ---------- highlight pulse for scroll-to-element ---------- */
 .webvote-highlight {
-  outline: 3px solid rgba(96, 165, 250, 0.8) !important;
+  outline: 2px solid var(--wv-up) !important;
   outline-offset: 3px !important;
   border-radius: 4px !important;
   transition: outline-color 1.4s ease-out !important;
@@ -348,19 +476,19 @@
 .webvote-toast {
   all: initial;
   position: fixed;
-  bottom: 76px;
-  right: 20px;
+  bottom: 78px;
+  right: 22px;
   z-index: 2147483004;
-  background: rgba(20, 20, 22, 0.88);
+  background: var(--wv-ink);
   color: #fff;
   padding: 9px 14px;
-  border-radius: 10px;
+  border-radius: var(--wv-radius-sm);
   font-size: 12px;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--wv-font);
   opacity: 0;
   transform: translateY(6px);
   transition: opacity 0.2s, transform 0.2s;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
 }
 
 .webvote-toast-visible { opacity: 1; transform: translateY(0); }

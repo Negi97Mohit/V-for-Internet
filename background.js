@@ -92,6 +92,27 @@ async function localPostComment(url, elementSelector, parentId, body, userId, sn
   return [row];
 }
 
+async function localFetchCommentVotes(commentIds) {
+  const rows = await getLocalTable("webvote_comment_votes");
+  return rows.filter((r) => commentIds.includes(r.comment_id));
+}
+
+async function localCastCommentVote(commentId, value, userId) {
+  const rows = await getLocalTable("webvote_comment_votes");
+  const idx = rows.findIndex((r) => r.comment_id === commentId && r.user_id === userId);
+  const row = {
+    id: idx >= 0 ? rows[idx].id : crypto.randomUUID(),
+    comment_id: commentId,
+    user_id: userId,
+    value,
+    created_at: idx >= 0 ? rows[idx].created_at : new Date().toISOString()
+  };
+  if (idx >= 0) rows[idx] = row;
+  else rows.push(row);
+  await setLocalTable("webvote_comment_votes", rows);
+  return [row];
+}
+
 async function localGetPageActivity(url) {
   const votes = (await getLocalTable("webvote_votes")).filter((r) => r.url === url);
   const comments = (await getLocalTable("webvote_comments")).filter((r) => r.url === url);
@@ -228,6 +249,54 @@ async function postComment(url, elementSelector, parentId, body, snippet) {
   return res.json();
 }
 
+async function fetchCommentVotes(commentIds) {
+  if (!commentIds.length) return {};
+  const config = await getConfig();
+  const deviceId = await getDeviceId();
+
+  let rows;
+  if (config.mode === "local") {
+    rows = await localFetchCommentVotes(commentIds);
+  } else {
+    const idList = commentIds.map((id) => `"${id}"`).join(",");
+    const res = await fetch(
+      `${config.url}/rest/v1/comment_votes?comment_id=in.(${idList})&select=comment_id,value,user_id`,
+      { headers: sbHeaders(config) }
+    );
+    if (!res.ok) throw new Error(`Fetch comment votes failed: ${await res.text()}`);
+    rows = await res.json();
+  }
+
+  const summary = {};
+  for (const row of rows) {
+    const key = row.comment_id;
+    if (!summary[key]) summary[key] = { up: 0, down: 0, myVote: 0 };
+    if (row.value === 1) summary[key].up++;
+    else summary[key].down++;
+    if (row.user_id === deviceId) summary[key].myVote = row.value;
+  }
+  return summary;
+}
+
+async function castCommentVote(commentId, value) {
+  const config = await getConfig();
+  const deviceId = await getDeviceId();
+
+  let result;
+  if (config.mode === "local") {
+    result = await localCastCommentVote(commentId, value, deviceId);
+  } else {
+    const res = await fetch(`${config.url}/rest/v1/comment_votes?on_conflict=comment_id,user_id`, {
+      method: "POST",
+      headers: sbHeaders(config, { Prefer: "resolution=merge-duplicates,return=representation" }),
+      body: JSON.stringify([{ comment_id: commentId, user_id: deviceId, value }])
+    });
+    if (!res.ok) throw new Error(`Comment vote failed: ${await res.text()}`);
+    result = await res.json();
+  }
+  return result;
+}
+
 async function getPageActivity(url) {
   const config = await getConfig();
 
@@ -251,6 +320,20 @@ async function getPageActivity(url) {
   const votes = await votesRes.json();
   const comments = await commentsRes.json();
   return aggregateActivity(votes, comments);
+}
+
+async function getUiSettings() {
+  const stored = await chrome.storage.sync.get(["webvote_keep_controls_visible"]);
+  return { keepControlsVisible: !!stored.webvote_keep_controls_visible };
+}
+
+async function setUiSettings(settings) {
+  const patch = {};
+  if (typeof settings.keepControlsVisible === "boolean") {
+    patch.webvote_keep_controls_visible = settings.keepControlsVisible;
+  }
+  await chrome.storage.sync.set(patch);
+  return getUiSettings();
 }
 
 chrome.runtime.onInstalled.addListener((details) => {
@@ -287,6 +370,18 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           break;
         case "GET_DEVICE_ID":
           sendResponse({ ok: true, data: await getDeviceId() });
+          break;
+        case "GET_COMMENT_VOTES":
+          sendResponse({ ok: true, data: await fetchCommentVotes(msg.commentIds || []) });
+          break;
+        case "CAST_COMMENT_VOTE":
+          sendResponse({ ok: true, data: await castCommentVote(msg.commentId, msg.value) });
+          break;
+        case "GET_SETTINGS":
+          sendResponse({ ok: true, data: await getUiSettings() });
+          break;
+        case "SET_SETTINGS":
+          sendResponse({ ok: true, data: await setUiSettings(msg.settings || {}) });
           break;
         default:
           sendResponse({ ok: false, error: "Unknown message type" });
